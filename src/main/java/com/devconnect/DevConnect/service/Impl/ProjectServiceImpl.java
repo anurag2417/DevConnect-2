@@ -60,7 +60,7 @@ public class ProjectServiceImpl implements ProjectService {
     @Override
     @Transactional(readOnly = true)
     public List<ProjectResponseDTO> getProjectsByDeveloperId(Long id) {
-        return projectRepository.findByOwner_DeveloperId(id).stream()
+        return projectRepository.findByOwnerDeveloperId(id).stream()
                 .map(ProjectResponseDTO::from)
                 .toList();
     }
@@ -126,8 +126,11 @@ public class ProjectServiceImpl implements ProjectService {
             return skills;
         }
         for (String skillName : skillNames) {
-            skills.add(skillRepository.findByNameIgnoreCase(skillName)
-                    .orElseThrow(() -> new InvalidSkillException(skillName)));
+            Skill skill = skillRepository.findByNameIgnoreCase(skillName)
+                    .orElseThrow(() -> new InvalidSkillException(skillName));
+            if (skills.stream().noneMatch(existing -> existing.getId().equals(skill.getId()))) {
+                skills.add(skill);
+            }
         }
         return skills;
     }

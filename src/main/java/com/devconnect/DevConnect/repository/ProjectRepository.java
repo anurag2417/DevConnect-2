@@ -14,5 +14,6 @@ public interface ProjectRepository extends JpaRepository<Project, Long> {
     @Query("SELECT DISTINCT p FROM Project p JOIN p.techStack s WHERE LOWER(s.name) = LOWER(:skillName)")
     List<Project> findByTechStackSkillName(@Param("skillName") String skillName);
 
-    List<Project> findByOwner_DeveloperId(Long developerId);
+    @Query("SELECT p FROM Project p WHERE p.owner.developerId = :developerId")
+    List<Project> findByOwnerDeveloperId(@Param("developerId") Long developerId);
 }
